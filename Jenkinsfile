@@ -1,14 +1,9 @@
 pipeline {
     agent any
 
-    tools {
-        // Make sure these names exactly match what you configured in Jenkins Global Tool Configuration
-        jdk 'Java 21'       
-        maven 'Maven 3.9.9'
-    }
-
     environment {
         MAVEN_OPTS = "-Xmx1024m"
+        PATH = "/usr/lib/jvm/java-21-openjdk/bin:/usr/share/maven/bin:${env.PATH}"
     }
 
     stages {
@@ -36,11 +31,8 @@ pipeline {
         stage('Archive Artifacts & Coverage') {
             steps {
                 echo 'Archiving artifacts and publishing JaCoCo report...'
-
-                // Archive the built JAR
                 archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
 
-                // Publish JaCoCo report as HTML in Jenkins
                 publishHTML([
                     reportDir: 'target/site/jacoco',
                     reportFiles: 'index.html',
@@ -57,7 +49,7 @@ pipeline {
             echo 'Build completed successfully!'
         }
         failure {
-            echo 'Build failed. Check the console output for details.'
+            echo 'Build failed. Check console output for details.'
         }
     }
 }
